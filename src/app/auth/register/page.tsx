@@ -53,8 +53,17 @@ export default function RegisterPage() {
       setSuccess(true);
     },
     onError: (err: any) => {
-      const msg = err?.response?.data?.message || err?.response?.data?.errors?.[0]?.detail || "Registration failed. Please try again.";
-      setServerError(msg);
+      const data = err?.response?.data;
+      if (data?.errors && typeof data.errors === "object") {
+        const messages: string[] = [];
+        Object.entries(data.errors).forEach(([field, errs]) => {
+          const list = Array.isArray(errs) ? errs : [errs];
+          list.forEach((e: any) => messages.push(`${field}: ${e}`));
+        });
+        setServerError(messages.join(" | ") || data.message);
+      } else {
+        setServerError(data?.message || "Registration failed. Please try again.");
+      }
     },
   });
 
